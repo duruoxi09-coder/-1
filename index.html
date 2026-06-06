@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外贸合同倒推工厂采购价计算器</title>
+  <meta name="theme-color" content="#0f3d5e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="采购价计算器" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./app-icon.svg" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 24px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 780px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 24px 28px;
+      background: #0f3d5e;
+      color: white;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #dbeafe;
+    }
+
+    .content {
+      padding: 24px 28px 28px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 16px;
+      color: #111827;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+      color: #111827;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .hint {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #eef6f6;
+      color: #115e59;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .install-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    .install-strip p {
+      margin: 0;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .btn-install {
+      display: none;
+      flex: 0 0 auto;
+      background: #0f3d5e;
+      color: white;
+    }
+
+    .btn-install:hover {
+      background: #0b304a;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      min-height: 42px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #0f766e;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0d5f59;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-copy {
+      background: #1d4ed8;
+      color: white;
+    }
+
+    .btn-copy:hover {
+      background: #1e40af;
+    }
+
+    .warning {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .result {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .result-box {
+      border-radius: 8px;
+      padding: 18px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    .result-box.main {
+      background: #ecfdf5;
+      border-color: #99f6e4;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .result-value {
+      font-size: 25px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .result-box.main .result-value {
+      color: #047857;
+    }
+
+    .footer {
+      padding: 16px 28px 22px;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.7;
+      border-top: 1px solid #f3f4f6;
+      background: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px;
+      }
+
+      .header,
+      .content,
+      .footer {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .form-grid,
+      .result {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 21px;
+      }
+
+      .result-value {
+        font-size: 22px;
+      }
+
+      button {
+        flex: 1 1 100%;
+      }
+
+      .install-strip {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <header class="header">
+        <h1>外贸合同倒推工厂采购价计算器</h1>
+        <p>输入外贸合同金额、汇率、利润率和税率，自动倒推出可接受的工厂采购价上限。</p>
+      </header>
+
+      <div class="content">
+        <h2 class="section-title">基础信息</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="foreignAmount">外贸合同金额（外币）</label>
+            <input id="foreignAmount" type="number" min="0" step="0.01" placeholder="例如：10000" />
+          </div>
+
+          <div class="field">
+            <label for="exchangeRate">汇率</label>
+            <input id="exchangeRate" type="number" min="0" step="0.0001" placeholder="例如：7.20" />
+          </div>
+
+          <div class="field">
+            <label for="profitRate">目标利润率</label>
+            <select id="profitRate">
+              <option value="0.05">5%</option>
+              <option value="0.06">6%</option>
+              <option value="0.07">7%</option>
+              <option value="0.08">8%</option>
+              <option value="0.09">9%</option>
+              <option value="0.10">10%</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="purchaseTaxRate">采购税率</label>
+            <input id="purchaseTaxRate" type="number" min="0" step="0.01" value="13" placeholder="例如：13" />
+          </div>
+
+          <div class="field">
+            <label for="refundRate">出口退税率</label>
+            <input id="refundRate" type="number" min="0" step="0.01" value="13" placeholder="例如：13" />
+          </div>
+        </div>
+
+        <div class="hint">
+          税率直接输入数字即可，例如 13% 就输入 13。
+        </div>
+
+        <div class="install-strip">
+          <p>上传到网站后，客户可以用手机或电脑打开，并添加到桌面使用。</p>
+          <button id="installButton" class="btn-install" type="button">添加到桌面</button>
+        </div>
+
+        <div class="buttons">
+          <button class="btn-primary" type="button" onclick="calculate()">重新计算</button>
+          <button class="btn-secondary" type="button" onclick="clearForm()">清空</button>
+          <button class="btn-copy" type="button" onclick="copyResult()">复制结果</button>
+        </div>
+
+        <div id="warning" class="warning"></div>
+
+        <div class="result">
+          <div class="result-box">
+            <div class="result-label">折人民币销售额</div>
+            <div id="salesRmb" class="result-value">￥0.00</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">目标利润金额</div>
+            <div id="profitAmount" class="result-value">￥0.00</div>
+          </div>
+
+          <div class="result-box main">
+            <div class="result-label">工厂不含税采购价上限</div>
+            <div id="factoryWithoutTax" class="result-value">￥0.00</div>
+          </div>
+
+          <div class="result-box main">
+            <div class="result-label">工厂含税采购价上限</div>
+            <div id="factoryWithTax" class="result-value">￥0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        本工具仅用于报价测算，最终采购价格需结合实际合同、票据、退税政策及业务情况确认。
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    function getNumber(id) {
+      const value = document.getElementById(id).value;
+      return Number(value);
+    }
+
+    function formatMoney(value) {
+      if (!isFinite(value)) return "￥0.00";
+      return "￥" + value.toLocaleString("zh-CN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showWarning(message) {
+      const warning = document.getElementById("warning");
+      warning.style.display = "block";
+      warning.innerText = message;
+    }
+
+    function hideWarning() {
+      const warning = document.getElementById("warning");
+      warning.style.display = "none";
+      warning.innerText = "";
+    }
+
+    function calculate() {
+      hideWarning();
+
+      const foreignAmount = getNumber("foreignAmount");
+      const exchangeRate = getNumber("exchangeRate");
+      const profitRate = Number(document.getElementById("profitRate").value);
+      const purchaseTaxRate = getNumber("purchaseTaxRate") / 100;
+      const refundRate = getNumber("refundRate") / 100;
+
+      if (!foreignAmount || foreignAmount <= 0) {
+        showWarning("请填写外贸合同金额。");
+        return;
+      }
+
+      if (!exchangeRate || exchangeRate <= 0) {
+        showWarning("请填写汇率。");
+        return;
+      }
+
+      if (purchaseTaxRate < 0 || refundRate < 0) {
+        showWarning("税率不能为负数。");
+        return;
+      }
+
+      const salesRmb = foreignAmount * exchangeRate;
+      const profitAmount = salesRmb * profitRate;
+      const denominator = 1 + purchaseTaxRate - refundRate;
+
+      if (denominator <= 0) {
+        showWarning("采购税率和出口退税率设置异常，请检查。");
+        return;
+      }
+
+      const factoryWithoutTax = (salesRmb - profitAmount) / denominator;
+      const factoryWithTax = factoryWithoutTax * (1 + purchaseTaxRate);
+
+      if (factoryWithoutTax < 0 || factoryWithTax < 0) {
+        showWarning("计算结果为负数，请检查合同金额或利润率。");
+      }
+
+      document.getElementById("salesRmb").innerText = formatMoney(salesRmb);
+      document.getElementById("profitAmount").innerText = formatMoney(profitAmount);
+      document.getElementById("factoryWithoutTax").innerText = formatMoney(factoryWithoutTax);
+      document.getElementById("factoryWithTax").innerText = formatMoney(factoryWithTax);
+    }
+
+    function clearForm() {
+      document.getElementById("foreignAmount").value = "";
+      document.getElementById("exchangeRate").value = "";
+      document.getElementById("profitRate").value = "0.05";
+      document.getElementById("purchaseTaxRate").value = "13";
+      document.getElementById("refundRate").value = "13";
+
+      document.getElementById("salesRmb").innerText = "￥0.00";
+      document.getElementById("profitAmount").innerText = "￥0.00";
+      document.getElementById("factoryWithoutTax").innerText = "￥0.00";
+      document.getElementById("factoryWithTax").innerText = "￥0.00";
+
+      hideWarning();
+    }
+
+    function copyResult() {
+      const result = [
+        "外贸合同倒推工厂采购价测算结果",
+        "折人民币销售额：" + document.getElementById("salesRmb").innerText,
+        "目标利润金额：" + document.getElementById("profitAmount").innerText,
+        "工厂不含税采购价上限：" + document.getElementById("factoryWithoutTax").innerText,
+        "工厂含税采购价上限：" + document.getElementById("factoryWithTax").innerText
+      ].join("\n");
+
+      navigator.clipboard.writeText(result).then(() => {
+        showWarning("结果已复制，可以直接粘贴给客户或内部沟通。");
+      }).catch(() => {
+        showWarning("复制失败，请手动复制结果。");
+      });
+    }
+
+    let installPromptEvent = null;
+    const installButton = document.getElementById("installButton");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPromptEvent = event;
+      installButton.style.display = "inline-flex";
+      installButton.textContent = "添加到桌面";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPromptEvent) {
+        showWarning("请在手机浏览器菜单中选择“添加到主屏幕”，或在电脑浏览器地址栏右侧选择安装。");
+        return;
+      }
+
+      installPromptEvent.prompt();
+      await installPromptEvent.userChoice;
+      installPromptEvent = null;
+      installButton.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          console.warn("Service worker registration failed.");
+        });
+      });
+    }
+  </script>
+</body>
+</html>
